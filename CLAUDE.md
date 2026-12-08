@@ -110,8 +110,11 @@ the time automatic during a block).
   desktop menu) is `Launcher.deleteShortcut`: it unpins the shortcut (`pinShortcuts` with the package's other pinned
   ids), drops it with `withoutShortcut` (desktop, dock, tabs, hidden; renamed icons too) and deletes its saved icon. The drawer, search, tab/hidden checklists
   and settings preview all use `drawerEntries`/`findEntry`; native-app pickers and poison settings stay native-only.
-  Reconciliation runs on package/shortcut callbacks, and on resume only when `hasShortcutHostPermission` no longer
-  matches `shortcutHost` (made the home app, or no longer it), serialized by `reloadLock`. Discovery runs only as the
+  Reconciliation runs on package callbacks, on a profile added or removed (a broadcast: LauncherApps has no callback
+  for it), on shortcut callbacks only from a browser or a package with a web shortcut shown (chat apps change theirs
+  with each message), which skip the app list (no shortcut changes it), and on resume only when
+  `hasShortcutHostPermission` no longer matches `shortcutHost` (made the home app, or no longer it), serialized by
+  `reloadLock`; callbacks that come while a reload waits join it. Discovery runs only as the
   home app, and its first run (no `knownWebApps` yet) only records the web apps installed, so Home does not change.
   `webIcons` keeps each web shortcut's icon until its `lastChangedTimestamp` changes. A failed query keeps
   the last successful list through `readOrKeep`, including checked package-disappearance exceptions;
