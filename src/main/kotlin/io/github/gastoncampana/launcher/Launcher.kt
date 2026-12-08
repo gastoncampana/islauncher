@@ -278,6 +278,11 @@ class Launcher : ComponentActivity() {
         override fun onReceive(context: Context, intent: Intent) = updateToday()
     }
 
+    // LauncherApps has no profile callback, and a removed profile's apps send no package one.
+    private val profileReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = reload()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
@@ -291,6 +296,15 @@ class Launcher : ComponentActivity() {
             addAction(Intent.ACTION_TIMEZONE_CHANGED)
         }
         registerReceiver(dateReceiver, dates, RECEIVER_NOT_EXPORTED)
+        val profiles = IntentFilter().apply {
+            addAction(Intent.ACTION_MANAGED_PROFILE_ADDED)
+            addAction(Intent.ACTION_MANAGED_PROFILE_REMOVED)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) { // clones
+                addAction(Intent.ACTION_PROFILE_ADDED)
+                addAction(Intent.ACTION_PROFILE_REMOVED)
+            }
+        }
+        registerReceiver(profileReceiver, profiles, RECEIVER_NOT_EXPORTED)
         // Free widget ids that no layout item holds (e.g. a setup interrupted by a crash), unless an unreadable
         // layout was set aside: its widgets would be lost for good.
         if (!Layouts.hasCorruptCopy) {
@@ -354,6 +368,7 @@ class Launcher : ComponentActivity() {
     override fun onDestroy() {
         launcherApps.unregisterCallback(packageCallback)
         unregisterReceiver(dateReceiver)
+        unregisterReceiver(profileReceiver)
         super.onDestroy()
     }
 
