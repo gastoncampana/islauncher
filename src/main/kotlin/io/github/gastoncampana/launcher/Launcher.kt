@@ -441,10 +441,11 @@ class Launcher : ComponentActivity() {
         installTimes.keys.removeAll { it in changed }
         webPackages.keys.removeAll { it.substringBefore('#') in changed }
         val size = (56 * resources.displayMetrics.density).toInt()
+        val serials = HashMap<UserHandle, Long>() // a binder call: once per profile, not per app
         return launcherApps.profiles
             .flatMap { launcherApps.getActivityList(null, it) }
             .map { info ->
-                val id = "${info.componentName.flattenToString()}#${users.getSerialNumberForUser(info.user)}"
+                val id = "${info.componentName.flattenToString()}#${serials.getOrPut(info.user) { users.getSerialNumberForUser(info.user) }}"
                 val icon = icons.getOrPut(id) { info.getBadgedIcon(0).toBitmap(size, size).asImageBitmap() }
                 // A binder call, read as this user: a work profile's copy would get the main profile's date, or none.
                 val installed = if (info.user != Process.myUserHandle()) 0 else installTimes.getOrPut(info.componentName.packageName) { info.firstInstallTime }
