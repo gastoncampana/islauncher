@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Blocks: the app in front and a browser's own views (BlockService). Not an accessibility tool, so not marked as one.
      No typeWindowsChanged: with it Chromium (Chrome, WebView) no longer takes this for a password manager and builds each
-     page's whole accessibility tree, on every change; a window that shows or gets the focus sends typeWindowStateChanged. -->
+     page's whole accessibility tree, on every change. A window that shows or regains the focus sends
+     typeWindowStateChanged; one already shown that gets it for the first time (split screen) is caught at its next
+     content change.
+     Content changes are taken only while a block runs: BlockService.listen sets these at each connection, narrowed
+     outside one; keep the two in step. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
