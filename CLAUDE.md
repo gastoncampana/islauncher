@@ -93,7 +93,8 @@ the time automatic during a block).
   node cache off, setting both at each connection, since Android keeps them for the next one; no `typeWindowsChanged`,
   which makes Chromium build every page's accessibility tree, so a window already shown that first gets the focus, in
   split screen, is caught at its next content change), `BlockListener` (snoozes a blocked app's
-  notifications until the block ends and pauses its media sessions, holding their controllers; its reconnection
+  notifications until the block ends and pauses its media sessions, holding the controllers of the apps in a rule
+  only; it reads no clock for a notification of an app no rule holds; its reconnection
   after a force stop is what turns the service back on), `BlockAdmin` (no policies: an active admin cannot be
   uninstalled), `guardBlocks`/`BlockGuard` (rewrite only what is missing, at most once a second, retried after; a write
   fires the observers again), `blockSetup`, `unblockable` (this app, Ajustes, the phone and SMS apps).

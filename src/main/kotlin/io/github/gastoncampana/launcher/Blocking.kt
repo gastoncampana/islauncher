@@ -577,7 +577,10 @@ class BlockListener : NotificationListenerService() {
         watched.clear()
     }
 
-    override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap?) = snoozeIfBlocked(sbn, BlockStore.now())
+    override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap?) {
+        // Each notification any app posts or updates comes here: one of an app no rule holds needs no clock read.
+        if (BlockStore.rules.any { sbn.packageName in it.packages }) snoozeIfBlocked(sbn, BlockStore.now())
+    }
 
     /** At connection, on each change of the blocks, and when one starts or ends: what was already there is caught too. */
     private fun recheck() {
@@ -598,8 +601,16 @@ class BlockListener : NotificationListenerService() {
         snoozeNotification(sbn.key, millisBetween(now, until).coerceAtLeast(1000))
     }
 
+    /**
+     * Watches only the sessions of apps some rule holds, at any hour: [recheck] runs when a block starts. Any other
+     * session's playback changes (a player's every pause, seek and track) would each call here for nothing.
+     */
     private fun sessions(controllers: List<MediaController>) {
-        for (c in controllers) {
+        val held = BlockStore.rules.flatMapTo(HashSet()) { it.packages }
+        val wanted = controllers.filter { it.packageName in held }
+        val tokens = wanted.mapTo(HashSet()) { it.sessionToken }
+        for (token in watched.keys - tokens) watched.remove(token)?.let { (c, callback) -> c.unregisterCallback(callback) }
+        for (c in wanted) {
             if (c.sessionToken !in watched) {
                 val callback = object : MediaController.Callback() {
                     override fun onPlaybackStateChanged(state: PlaybackState?) = pauseIfBlocked(c)
