@@ -287,6 +287,8 @@ class BlockService : AccessibilityService() {
     private val grace = Runnable { check() }
     private val onRules: () -> Unit = { handler.post(check) }
     private var running = false // a block is running: only then do window changes matter
+    // Whether content changes come ([listen]). Unknown at connect: Android may keep what an earlier connection set.
+    private var listening: Boolean? = null
     private var front: String? = null
     private var enteredAt = 0L // uptime the app in front came there
     private var hosts: Set<String>? = null // what the browser in front last showed, since it came there
@@ -362,6 +364,7 @@ class BlockService : AccessibilityService() {
         nextChange(rules, now)?.let { handler.postDelayed(atChange, millisBetween(now, it).coerceAtLeast(1000)) }
         val runs = rules.filter { it.activeAt(now) }
         running = runs.isNotEmpty()
+        listen(running)
         if (!running) {
             front = null // so the app in front when one starts gets its moment from then
             // What a browser showed is needed only during a block: none of it outlives one.
@@ -396,6 +399,22 @@ class BlockService : AccessibilityService() {
         if (runs.any { it.sites.isNotEmpty() } && pkg in (browsers ?: browserPackages().also { browsers = it })) {
             checkSite(pkg, windows.mapNotNull { it.root }.filter { it.packageName?.toString() == pkg }, rules, now)
         }
+    }
+
+    /**
+     * Content changes only while a block runs: outside one, every app on the phone would send each change of its screen
+     * here for nothing. Window state changes stay, for [settingsPage]. Changed only when [all] changes: each change
+     * reaches every app's process. The node cache goes too, as apps keep sending what refreshes it while it is on.
+     * Always set, never read back: Android keeps what was set for the next connection, until a reboot or an update.
+     */
+    private fun listen(all: Boolean) {
+        if (all == listening) return
+        val info = serviceInfo ?: return // the connection is going away
+        listening = all
+        serviceInfo = info.apply {
+            eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or (if (all) AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED else 0) // as block_service.xml
+        }
+        setCacheEnabled(all)
     }
 
     private fun checkSite(pkg: String, roots: List<AccessibilityNodeInfo>, rules: List<Rule>, now: LocalDateTime) {

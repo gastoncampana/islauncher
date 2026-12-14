@@ -88,7 +88,11 @@ the time automatic during a block).
   block; Nova imports leave blocks alone), `BlockService` (the
   accessibility service: a blocked app goes home whatever opened it; a browser on a blocked site goes back, or home if
   that leaves it there; a browser not read within `UNREAD_GRACE_MS` of coming to the front goes home; during a block,
-  Ajustes' pages that would undo it go home, found by class and title), `BlockListener` (snoozes a blocked app's
+  Ajustes' pages that would undo it go home, found by class and title; content changes, which every app on the phone
+  sends while it asks for them, only while a block runs: `listen` narrows its event types outside one and turns its
+  node cache off, setting both at each connection, since Android keeps them for the next one; no `typeWindowsChanged`,
+  which makes Chromium build every page's accessibility tree, so a window already shown that first gets the focus, in
+  split screen, is caught at its next content change), `BlockListener` (snoozes a blocked app's
   notifications until the block ends and pauses its media sessions, holding their controllers; its reconnection
   after a force stop is what turns the service back on), `BlockAdmin` (no policies: an active admin cannot be
   uninstalled), `guardBlocks`/`BlockGuard` (rewrite only what is missing, at most once a second, retried after; a write
