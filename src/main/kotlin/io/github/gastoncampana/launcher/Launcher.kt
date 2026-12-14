@@ -210,6 +210,10 @@ class Launcher : ComponentActivity() {
     @Volatile private var shortcutHost = false // shortcuts could be read at the last reload: this is the home app
     private val loader = Dispatchers.Default.limitedParallelism(1)
     private val reloadLock = Mutex()
+    // Main thread only: what the one reload queued for the lock is to read.
+    private val reloadPackages = HashSet<String>()
+    private var reloadApps = false
+    private var reloadQueued = false
     private val widgetViews = HashMap<Int, AppWidgetHostView>()
 
     var apps by mutableStateOf(emptyList<App>())
@@ -262,12 +266,21 @@ class Launcher : ComponentActivity() {
         override fun onPackagesSuspended(packageNames: Array<String>, user: UserHandle) = reload()
         override fun onPackagesUnsuspended(packageNames: Array<String>, user: UserHandle) = reload()
         override fun onShortcutsChanged(packageName: String, shortcuts: List<ShortcutInfo>, user: UserHandle) {
-            if (user == Process.myUserHandle()) reload()
+            // Only web shortcuts are read here: a browser's, or one already shown. A chat app's, which change with each
+            // message, change nothing, and no shortcut changes the app list.
+            if (user == Process.myUserHandle() && (webShortcuts.any { it.info.`package` == packageName } || isBrowser(packageName))) {
+                reload(appsToo = false)
+            }
         }
     }
 
     private val dateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = updateToday()
+    }
+
+    // LauncherApps has no profile callback, and a removed profile's apps send no package one.
+    private val profileReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = reload()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -283,6 +296,15 @@ class Launcher : ComponentActivity() {
             addAction(Intent.ACTION_TIMEZONE_CHANGED)
         }
         registerReceiver(dateReceiver, dates, RECEIVER_NOT_EXPORTED)
+        val profiles = IntentFilter().apply {
+            addAction(Intent.ACTION_MANAGED_PROFILE_ADDED)
+            addAction(Intent.ACTION_MANAGED_PROFILE_REMOVED)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) { // clones
+                addAction(Intent.ACTION_PROFILE_ADDED)
+                addAction(Intent.ACTION_PROFILE_REMOVED)
+            }
+        }
+        registerReceiver(profileReceiver, profiles, RECEIVER_NOT_EXPORTED)
         // Free widget ids that no layout item holds (e.g. a setup interrupted by a crash), unless an unreadable
         // layout was set aside: its widgets would be lost for good.
         if (!Layouts.hasCorruptCopy) {
@@ -346,6 +368,7 @@ class Launcher : ComponentActivity() {
     override fun onDestroy() {
         launcherApps.unregisterCallback(packageCallback)
         unregisterReceiver(dateReceiver)
+        unregisterReceiver(profileReceiver)
         super.onDestroy()
     }
 
@@ -376,14 +399,27 @@ class Launcher : ComponentActivity() {
 
     // --- Apps ---
 
-    /** Re-reads the app list, reusing cached icons except for the [changed] packages. */
-    private fun reload(vararg changed: String) {
+    /**
+     * Re-reads the app list (not with [appsToo] false), reusing cached icons except for the [changed] packages, and the
+     * web shortcuts. Callbacks come in bursts (an update, a sync): those that come while a reload waits for the lock
+     * join it instead of queueing their own.
+     */
+    private fun reload(vararg changed: String, appsToo: Boolean = true) {
+        reloadPackages += changed
+        reloadApps = reloadApps || appsToo
+        if (reloadQueued) return
+        reloadQueued = true
         lifecycleScope.launch {
             reloadLock.withLock {
-                val previousApps = apps
-                apps = withContext(loader) {
-                    readOrKeep(previousApps, { loadApps(changed.toSet()) }) {
-                        Log.w(TAG, "App list reload failed", it)
+                reloadQueued = false
+                val packages = reloadPackages.toSet().also { reloadPackages.clear() }
+                if (reloadApps) {
+                    reloadApps = false
+                    val previousApps = apps
+                    apps = withContext(loader) {
+                        readOrKeep(previousApps, { loadApps(packages) }) {
+                            Log.w(TAG, "App list reload failed", it)
+                        }
                     }
                 }
                 val previousShortcuts = webShortcuts
@@ -420,10 +456,11 @@ class Launcher : ComponentActivity() {
         installTimes.keys.removeAll { it in changed }
         webPackages.keys.removeAll { it.substringBefore('#') in changed }
         val size = (56 * resources.displayMetrics.density).toInt()
+        val serials = HashMap<UserHandle, Long>() // a binder call: once per profile, not per app
         return launcherApps.profiles
             .flatMap { launcherApps.getActivityList(null, it) }
             .map { info ->
-                val id = "${info.componentName.flattenToString()}#${users.getSerialNumberForUser(info.user)}"
+                val id = "${info.componentName.flattenToString()}#${serials.getOrPut(info.user) { users.getSerialNumberForUser(info.user) }}"
                 val icon = icons.getOrPut(id) { info.getBadgedIcon(0).toBitmap(size, size).asImageBitmap() }
                 // A binder call, read as this user: a work profile's copy would get the main profile's date, or none.
                 val installed = if (info.user != Process.myUserHandle()) 0 else installTimes.getOrPut(info.componentName.packageName) { info.firstInstallTime }
