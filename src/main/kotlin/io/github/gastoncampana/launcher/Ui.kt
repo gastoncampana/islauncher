@@ -1971,6 +1971,11 @@ private val RESTORE: Glyph = { c -> // clock hands in an arc that turns back
     line(c, 1.5f, 9.5f, 4f, 12.5f, 6.5f, 9.5f)
     line(c, 12f, 8f, 12f, 12f, 15f, 14f)
 }
+private val DOWNLOAD: Glyph = { c -> // an arrow down into a tray
+    line(c, 12f, 3.5f, 12f, 15f)
+    line(c, 7f, 10.5f, 12f, 15.5f, 17f, 10.5f)
+    line(c, 4f, 16f, 4f, 20f, 20f, 20f, 20f, 16f)
+}
 private val HOUSE: Glyph = { c ->
     line(c, 3f, 11f, 12f, 3.5f, 21f, 11f)
     line(c, 5.5f, 9f, 5.5f, 20f, 18.5f, 20f, 18.5f, 9f)
@@ -2119,6 +2124,15 @@ private fun MainList(l: Launcher, scroll: ScrollState, open: (Section) -> Unit) 
         SettingRow(stringResource(R.string.settings_home_app), stringResource(R.string.settings_home_app_summary), {
             l.startIntent(Intent(Settings.ACTION_HOME_SETTINGS), l.getString(R.string.open_target_settings))
         }, HOUSE)
+        // Read again when the app list changes: Obtainium can be installed with Ajustes open.
+        val version = remember { l.packageManager.getPackageInfo(l.packageName, 0).versionName.orEmpty() }
+        val tracked = remember(l.apps) { l.updatesIntent().data?.scheme == "obtainium" }
+        SettingRow(
+            stringResource(R.string.updates),
+            stringResource(if (tracked) R.string.updates_summary_obtainium else R.string.updates_summary_github, version),
+            { l.startIntent(l.updatesIntent(), l.getString(R.string.open_target_updates)) },
+            DOWNLOAD,
+        )
     }
 }
 
@@ -2248,6 +2262,7 @@ private fun GuideSettings(welcome: Boolean, open: (Section) -> Unit) {
             Tip(R.string.guide_backup, R.string.guide_backup_how, Section.BACKUP),
             Tip(R.string.backup_weekly, R.string.guide_weekly_how, Section.BACKUP),
             Tip(R.string.backup_import_nova, R.string.guide_nova_how, Section.BACKUP),
+            Tip(R.string.updates, R.string.guide_updates_how),
             Tip(R.string.guide_offline, R.string.guide_offline_how),
         ),
     )

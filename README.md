@@ -61,6 +61,12 @@ language settings (Settings → System → Languages → App languages, or the a
 3. Press Home and pick Islauncher, then "Always". The launcher's own settings also have a row for this.
 4. Optional, for [blocks](#features): open Settings → Blocks and follow the three access steps. No computer is required.
 
+**Updates.** Islauncher has no network permission, so it cannot look for new versions itself.
+[Obtainium](https://github.com/ImranR98/Obtainium), a free and open source app, can: it watches the releases here,
+notifies you of a new one and installs it. Install it, then tap Settings → Updates in Islauncher (0.4.4 or later) to
+add Islauncher to it. Without Obtainium, that row opens the latest release in your browser. An update keeps your
+layout and settings.
+
 Moving from Nova? Export a backup there, then import it from Settings → Backup in Islauncher.
 
 **Verify the download (optional).** Each release lists the APK's SHA-256. Every published APK is signed with the same
