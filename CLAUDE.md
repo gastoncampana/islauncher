@@ -8,6 +8,8 @@ A launcher sees every app the owner opens, so it must never be able to send data
 `src/main/AndroidManifest.xml` strips `android.permission.INTERNET` with `tools:node="remove"`, which also
 blocks libraries from adding it. Never remove that line or add a feature that needs the network. After adding
 a dependency, confirm with `apkanalyzer manifest permissions build/outputs/apk/release/islauncher-release.apk`.
+Updates follow from this: Ajustes → Actualizaciones (`Launcher.updatesIntent`) only hands the repository's address to
+Obtainium, which looks for new releases, or to the browser. The launcher never checks for one.
 Cloud backup is off too (`allowBackup="false"`). The layout backups (manual and weekly) go through the system file
 picker with `EXTRA_LOCAL_ONLY`, so a cloud provider cannot be chosen: keep that extra on any new picker that writes.
 Blocks see more than any other part (an accessibility service can read the screen, notification access every

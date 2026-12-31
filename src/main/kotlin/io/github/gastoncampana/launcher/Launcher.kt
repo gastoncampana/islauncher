@@ -66,6 +66,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 private const val TAG = "Launcher"
+private const val REPOSITORY = "https://github.com/gastoncampana/islauncher"
 private const val LAYOUT_KEY = "layout"
 private const val LAUNCHED_KEY = "launched" // in prefs "launcher": set on the first launch, for the guide (opensGuide)
 private const val HOST_ID = 1024
@@ -625,6 +626,16 @@ class Launcher : ComponentActivity() {
         val app = apps.firstOrNull { it.info.componentName.packageName == pkg && it.info.user == Process.myUserHandle() }
         if (app == null && blocked(pkg)) return // an app the list lacks (no launcher entry) is held by its package too
         pauseIfPoison(app) { orToast(what) { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+    }
+
+    /**
+     * Where updates come from, as this app has no network to look for them: Obtainium, which watches the releases (its
+     * link adds Islauncher, or opens it if already added), else the latest release in the browser.
+     */
+    fun updatesIntent(): Intent {
+        val obtainium = Intent(Intent.ACTION_VIEW, Uri.parse("obtainium://add/$REPOSITORY"))
+        return if (obtainium.resolveActivity(packageManager) != null) obtainium
+        else Intent(Intent.ACTION_VIEW, Uri.parse("$REPOSITORY/releases/latest"))
     }
 
     /** Runs [action], else toasts that [what] did not open; true if it ran. */

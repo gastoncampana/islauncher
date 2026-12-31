@@ -141,6 +141,10 @@
     <string name="settings_backup_summary">Save, restore, import from Nova</string>
     <string name="settings_home_app">Home app</string>
     <string name="settings_home_app_summary">The one the phone\'s home button opens</string>
+    <string name="updates">Updates</string>
+    <string name="updates_summary_obtainium">Version %1$s · Open in Obtainium</string>
+    <string name="updates_summary_github">Version %1$s · See the latest one on GitHub</string>
+    <string name="open_target_updates">the updates</string>
     <string name="settings_layout">Layout</string>
     <string name="settings_pages">Pages</string>
     <string name="settings_page">Page %1$d</string>
@@ -374,6 +378,7 @@
     <string name="guide_backup_how">Save the home screen, dock, tabs, settings and blocks to a file and restore them later (a restore only adds the blocks you lack); after a reinstall, add home screen shortcuts again from their app</string>
     <string name="guide_weekly_how">A new copy each week in a folder you choose; the old ones stay</string>
     <string name="guide_nova_how">Brings the home screen, dock, tabs, hidden apps and grids from a .novabackup file</string>
+    <string name="guide_updates_how">Islauncher cannot look for them itself, as it has no network. Install Obtainium, a free app, and then tap Settings → Updates to add Islauncher there: it can notify you of each new version and install it, once you allow it both. Without it, that row opens the latest version on GitHub</string>
     <string name="guide_offline">No internet</string>
     <string name="guide_offline_how">Islauncher has no network permission, so it cannot send anything; backups are saved on the phone</string>
 

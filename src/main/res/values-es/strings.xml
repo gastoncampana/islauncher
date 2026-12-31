@@ -145,6 +145,10 @@
     <string name="settings_backup_summary">Guardar, restaurar, importar de Nova</string>
     <string name="settings_home_app">App de inicio</string>
     <string name="settings_home_app_summary">La que abre el botón de inicio del teléfono</string>
+    <string name="updates">Actualizaciones</string>
+    <string name="updates_summary_obtainium">Versión %1$s · Abrir en Obtainium</string>
+    <string name="updates_summary_github">Versión %1$s · Ver la última en GitHub</string>
+    <string name="open_target_updates">las actualizaciones</string>
     <string name="settings_layout">Diseño</string>
     <string name="settings_pages">Páginas</string>
     <string name="settings_page">Página %1$d</string>
@@ -387,6 +391,7 @@
     <string name="guide_backup_how">Guardá el escritorio, el dock, las pestañas, los ajustes y los bloqueos en un archivo y restauralos después (restaurar solo suma los bloqueos que falten); tras reinstalar, los atajos del escritorio se vuelven a agregar desde su app</string>
     <string name="guide_weekly_how">Una copia nueva por semana en la carpeta que elijas; las viejas quedan</string>
     <string name="guide_nova_how">Trae el escritorio, el dock, las pestañas, las apps ocultas y las grillas de un archivo .novabackup</string>
+    <string name="guide_updates_how">Islauncher no puede buscarlas porque no tiene red. Instalá Obtainium, una app gratuita, y después tocá Ajustes → Actualizaciones para agregar Islauncher ahí: puede avisarte de cada versión nueva e instalarla, si le das permiso para las dos cosas. Sin ella, esa fila abre la última versión en GitHub</string>
     <string name="guide_offline">Sin internet</string>
     <string name="guide_offline_how">Islauncher no tiene permiso de red, así que no puede enviar nada; las copias se guardan en el teléfono</string>
 
