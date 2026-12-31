@@ -63,9 +63,9 @@ language settings (Settings → System → Languages → App languages, or the a
 
 **Updates.** Islauncher has no network permission, so it cannot look for new versions itself.
 [Obtainium](https://github.com/ImranR98/Obtainium), a free and open source app, can: it watches the releases here,
-notifies you of a new one and installs it. Install it, then tap Settings → Updates in Islauncher (0.4.4 or later) to
-add Islauncher to it. Without Obtainium, that row opens the latest release in your browser. An update keeps your
-layout and settings.
+and can notify you of a new one and install it. Install it and allow its notifications, then tap Settings → Updates in
+Islauncher (0.4.4 or later) to add Islauncher to it. Android asks you to allow installs from Obtainium the first time.
+Without Obtainium, that row opens the latest release in your browser. An update keeps your layout and settings.
 
 Moving from Nova? Export a backup there, then import it from Settings → Backup in Islauncher.
 
